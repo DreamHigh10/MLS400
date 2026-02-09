@@ -11,32 +11,34 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        slate: { 850: '#1e293b', 900: '#0f172a', 950: '#020617' },
-                        primary: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' } // Indigo
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'float': 'float 6s ease-in-out infinite',
-                        'waveform': 'waveform 1.2s ease-in-out infinite',
-                        'fade-in': 'fadeIn 0.5s ease-out',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-10px)' },
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        colors: {
+                            slate: { 850: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                            primary: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' } // Indigo
                         },
-                        waveform: {
-                            '0%, 100%': { height: '10%' },
-                            '50%': { height: '100%' }
+                        animation: {
+                            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                            'float': 'float 6s ease-in-out infinite',
+                            'waveform': 'waveform 1.2s ease-in-out infinite',
+                            'fade-in': 'fadeIn 0.5s ease-out',
                         },
-                        fadeIn: {
-                            '0%': { opacity: '0', transform: 'translateY(10px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        keyframes: {
+                            float: {
+                                '0%, 100%': { transform: 'translateY(0)' },
+                                '50%': { transform: 'translateY(-10px)' },
+                            },
+                            waveform: {
+                                '0%, 100%': { height: '10%' },
+                                '50%': { height: '100%' }
+                            },
+                            fadeIn: {
+                                '0%': { opacity: '0', transform: 'translateY(10px)' },
+                                '100%': { opacity: '1', transform: 'translateY(0)' }
+                            }
                         }
                     }
                 }
@@ -63,15 +65,12 @@
 
     <style>
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-        
-        /* Custom Scrollbar for Premium Feel */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         .dark ::-webkit-scrollbar-thumb { background: #334155; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
-        /* Glassmorphism Utilities */
         .glass-panel {
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(12px);
@@ -93,23 +92,24 @@
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-500 overflow-hidden">
     <div id="root"></div>
 
-    <!-- Configuration -->
+    <!-- Configuration for Demo Mode -->
     <script>
         window.__firebase_config = JSON.stringify({
-            apiKey: "demo-key", authDomain: "demo.firebaseapp.com", projectId: "demo", storageBucket: "demo", messagingSenderId: "123", appId: "1:123:web:abc"
+            apiKey: "demo-key", authDomain: "demo.firebaseapp.com", projectId: "demo-project", storageBucket: "demo.appspot.com", messagingSenderId: "123456789", appId: "1:123456789:web:abcdef"
         });
         window.__app_id = "mls-class-hub";
+        window.__initial_auth_token = "";
     </script>
 
     <script type="text/babel" data-type="module">
-        import React, { useState, useEffect, useRef, useMemo } from 'react';
+        import React, { useState, useEffect, useRef } from 'react';
         import { createRoot } from 'react-dom/client';
         import { 
             MessageSquare, BookOpen, Trophy, Upload, FileText, Send, User, CheckCircle, 
             XCircle, Menu, X, BrainCircuit, LogOut, Sparkles, Swords, Download, Eye, 
             Lock, Users, FileSpreadsheet, Megaphone, BarChart2, Radio, Heart, Trash2, 
             Plus, Play, Pause, Badge, Medal, Star, UserCircle, Moon, Sun, Bot, 
-            AlertCircle, Loader2, Bell, Clock, Calendar
+            AlertCircle, Loader2 
         } from 'lucide-react';
         import { initializeApp } from 'firebase/app';
         import { getAuth } from 'firebase/auth';
@@ -120,16 +120,15 @@
         let app, auth, db;
         try { app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app); } catch (e) { auth = {}; db = {}; }
         const ADMIN_MATRIC = '2023/137945/REGULAR';
-        const AUDIO_URL = "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3"; // Reverted Audio
+        const AUDIO_URL = "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3"; 
         const AUDIO_TITLE = "Lo-Fi Study Beats";
 
-        // --- MOCK DATA ---
         const MOCK_IMPORTED_STUDENTS = [
             { matric: 'MAT101', name: 'John Doe' }, { matric: 'MAT102', name: 'Jane Smith' },
             { matric: 'MAT103', name: 'Michael Brown' }, { matric: 'MAT104', name: 'Sarah Connor' },
             { matric: 'MAT105', name: 'Emily Blunt' }, { matric: 'MAT106', name: 'Chris Evans' }
         ];
-        
+
         const MOCK_QUIZ_QUESTIONS = [
             { question: "According to the course material, what is the primary function of the Mitochondria?", options: ["Energy production", "Protein synthesis", "Waste disposal", "Cell division"], correct: 0 },
             { question: "In the context of the uploaded chapter, who developed the Theory of Relativity?", options: ["Isaac Newton", "Albert Einstein", "Nikola Tesla", "Marie Curie"], correct: 1 },
@@ -137,13 +136,7 @@
             { question: "Which data structure is described as First-In-Last-Out (FILO)?", options: ["Queue", "Stack", "Array", "Linked List"], correct: 1 }
         ];
 
-        const FAKE_MESSAGES_POOL = [
-            "Has anyone finished the Hematology report?", "The lecture starts in 10 mins!",
-            "I found a great PDF on Histopathology, uploading it now.", "When is the Chemical Pathology test?",
-            "Can we reschedule the group study?", "Check the polls guys!", "DreamBot is actually helpful today lol"
-        ];
-
-        // --- COMPONENTS ---
+        const FAKE_MESSAGES_POOL = ["Has anyone finished the Hematology report?", "The lecture starts in 10 mins!", "I found a great PDF on Histopathology, uploading it now.", "When is the Chemical Pathology test?", "Can we reschedule the group study?", "Check the polls guys!", "DreamBot is actually helpful today lol"];
 
         const Waveform = ({ isPlaying }) => (
             <div className="flex items-center gap-0.5 h-4 w-6">
@@ -154,9 +147,7 @@
         );
 
         const DreamBot = ({ user }) => {
-            const [messages, setMessages] = useState([
-                { role: 'model', text: `Hello ${user.displayName.split(' ')[0]}! I'm DreamBot 🤖. \nI can help you with medical definitions, lab procedures, or exam prep.` }
-            ]);
+            const [messages, setMessages] = useState([{ role: 'model', text: `Hello ${user.displayName.split(' ')[0]}! I'm DreamBot 🤖. Ask me anything!` }]);
             const [input, setInput] = useState('');
             const [isTyping, setIsTyping] = useState(false);
             const scrollRef = useRef(null);
@@ -170,8 +161,6 @@
                 setMessages(prev => [...prev, userMsg]);
                 setInput('');
                 setIsTyping(true);
-
-                // Simulated AI Delay for "Alive" feel
                 setTimeout(() => {
                     const responses = [
                         "That's a key concept in MLS! In clinical practice, this usually indicates...",
@@ -179,8 +168,7 @@
                         "Great question. The reference range for this parameter is typically...",
                         "I'd recommend checking the 'Introduction to Biology' PDF in the Course Hub for a detailed diagram."
                     ];
-                    const randomResp = responses[Math.floor(Math.random() * responses.length)];
-                    setMessages(prev => [...prev, { role: 'model', text: randomResp }]);
+                    setMessages(prev => [...prev, { role: 'model', text: responses[Math.floor(Math.random() * responses.length)] }]);
                     setIsTyping(false);
                 }, 2000);
             };
@@ -188,14 +176,14 @@
             return (
                 <div className="flex flex-col h-full glass-panel rounded-2xl overflow-hidden shadow-xl border-0 pb-20 md:pb-0">
                     <div className="bg-gradient-to-r from-violet-600 to-indigo-600 p-4 flex justify-between items-center text-white shadow-md">
-                        <h2 className="font-bold flex items-center gap-2"><Bot className="h-6 w-6" />DreamBot AI</h2>
+                        <h2 className="font-bold flex items-center gap-2"><Bot className="h-6 w-6 text-white" />DreamBot AI</h2>
                         <span className="text-[10px] font-bold px-2 py-1 bg-white/20 rounded-full backdrop-blur-sm border border-white/10 animate-pulse">ONLINE</span>
                     </div>
                     <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 dark:bg-slate-900/50">
                         {messages.map((msg, idx) => (
                             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}>
                                 {msg.role === 'model' && (<div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mr-2 shadow-lg"><Bot className="w-4 h-4 text-white" /></div>)}
-                                <div className={`max-w-[80%] p-3 rounded-2xl shadow-sm text-sm leading-relaxed ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-tl-sm'}`}>{msg.text}</div>
+                                <div className={`max-w-[80%] p-3 rounded-2xl shadow-sm text-sm leading-relaxed break-words ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-tl-sm'}`}>{msg.text}</div>
                             </div>
                         ))}
                         {isTyping && (<div className="flex justify-start items-center gap-2 text-xs text-slate-400 ml-10"><span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></span><span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce delay-75"></span><span className="w-2 h-2 bg-slate-400 rounded-full animate-bounce delay-150"></span></div>)}
@@ -212,32 +200,31 @@
         const MusicPlayer = () => {
             const [isPlaying, setIsPlaying] = useState(false);
             const [error, setError] = useState(false);
+            const [isLoading, setIsLoading] = useState(true);
             const audioRef = useRef(null);
 
             const togglePlay = () => {
                 if (!audioRef.current) return;
                 if (isPlaying) { audioRef.current.pause(); setIsPlaying(false); } 
-                else { 
-                    audioRef.current.play().then(() => { setIsPlaying(true); setError(false); }).catch(e => { console.error(e); setIsPlaying(false); });
-                }
+                else { audioRef.current.play().then(() => { setIsPlaying(true); setError(false); }).catch(e => { console.error(e); setIsPlaying(false); }); }
             };
 
             return (
                 <div className="relative group overflow-hidden bg-slate-800 dark:bg-slate-900/80 rounded-xl p-4 mt-4 border border-slate-700/50 backdrop-blur-md shadow-lg transition-all hover:shadow-teal-500/10">
                     <div className="absolute inset-0 bg-gradient-to-r from-teal-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <audio ref={audioRef} src={AUDIO_URL} loop preload="auto" onCanPlay={() => setError(false)} onError={() => setError(true)} onEnded={() => setIsPlaying(false)} />
+                    <audio ref={audioRef} src={AUDIO_URL} loop preload="auto" onCanPlay={() => {setError(false); setIsLoading(false);}} onError={() => {setError(true); setIsLoading(false);}} onEnded={() => setIsPlaying(false)} />
                     <div className="flex items-center gap-3 mb-3 relative z-10">
                         <div className={`h-10 w-10 rounded-full flex items-center justify-center transition-colors ${isPlaying ? 'bg-teal-500 shadow-lg shadow-teal-500/30' : 'bg-slate-700'} ${error ? 'bg-red-500' : ''}`}>
-                            {error ? <AlertCircle className="h-5 w-5 text-white" /> : isPlaying ? <Radio className="h-5 w-5 text-white animate-pulse" /> : <Radio className="h-5 w-5 text-gray-400" />}
+                            {isLoading ? <Loader2 className="h-5 w-5 text-white animate-spin" /> : error ? <AlertCircle className="h-5 w-5 text-white" /> : isPlaying ? <Radio className="h-5 w-5 text-white animate-pulse" /> : <Radio className="h-5 w-5 text-gray-400" />}
                         </div>
                         <div className="overflow-hidden flex-1 min-w-0">
                             <div className="text-xs font-bold text-teal-300 truncate tracking-wide">{AUDIO_TITLE}</div>
                             <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium h-4">
-                                {error ? 'Stream Error' : isPlaying ? <span className="text-teal-400 flex items-center gap-1">Playing <Waveform isPlaying={true}/></span> : 'Paused'}
+                                {error ? 'Stream Error' : isLoading ? 'Loading...' : isPlaying ? <span className="text-teal-400 flex items-center gap-1">Playing <Waveform isPlaying={true}/></span> : 'Paused'}
                             </div>
                         </div>
                     </div>
-                    <button onClick={togglePlay} disabled={error} className={`w-full relative z-10 py-2 rounded-lg flex items-center justify-center gap-2 transition-all font-semibold text-xs ${isPlaying ? 'bg-slate-700 text-teal-300 border border-teal-500/30' : 'bg-teal-600 hover:bg-teal-500 text-white shadow-lg shadow-teal-900/20'}`}>
+                    <button onClick={togglePlay} disabled={error || isLoading} className={`w-full relative z-10 py-2 rounded-lg flex items-center justify-center gap-2 transition-all font-semibold text-xs ${isPlaying ? 'bg-slate-700 text-teal-300 border border-teal-500/30' : 'bg-teal-600 hover:bg-teal-500 text-white shadow-lg shadow-teal-900/20'} disabled:opacity-50`}>
                         {isPlaying ? <><Pause className="h-3 w-3"/> Pause Focus</> : <><Play className="h-3 w-3"/> Start Focus Mode</>}
                     </button>
                 </div>
@@ -245,22 +232,16 @@
         };
 
         const ChatRoom = ({ user }) => {
-            const [messages, setMessages] = useState([
-                { id: 1, text: "Welcome to the class chat!", displayName: "System", uid: "sys", createdAt: Date.now() }
-            ]);
+            const [messages, setMessages] = useState([{ id: 1, text: "Welcome to the class chat!", displayName: "System", uid: "sys", createdAt: Date.now() }]);
             const [newMessage, setNewMessage] = useState('');
             const dummyDiv = useRef(null);
 
-            // "Alive" Simulation: Incoming messages
             useEffect(() => {
                 const interval = setInterval(() => {
                     const randomMsg = FAKE_MESSAGES_POOL[Math.floor(Math.random() * FAKE_MESSAGES_POOL.length)];
                     const randomUser = MOCK_IMPORTED_STUDENTS[Math.floor(Math.random() * MOCK_IMPORTED_STUDENTS.length)];
                     if (randomUser.name !== user.displayName) {
-                        setMessages(prev => {
-                            const newMsgs = [...prev, { id: Date.now(), text: randomMsg, displayName: randomUser.name, uid: `mock-${randomUser.matric}` }];
-                            return newMsgs;
-                        });
+                        setMessages(prev => [...prev, { id: Date.now(), text: randomMsg, displayName: randomUser.name, uid: `mock-${randomUser.matric}` }]);
                     }
                 }, 15000); 
                 return () => clearInterval(interval);
@@ -334,8 +315,8 @@
                          <div className="flex items-center gap-3">
                             <div className="bg-indigo-100 dark:bg-indigo-800 p-2 rounded-lg"><Users className="h-5 w-5 text-indigo-600 dark:text-indigo-400"/></div>
                             <div>
-                                <h4 className="font-bold text-slate-800 dark:text-slate-100">Admin Controls</h4>
-                                <p className="text-xs text-slate-500">Manage student registry</p>
+                                <h4 className="font-bold text-slate-800 dark:text-slate-100">Admin Mode Active</h4>
+                                <p className="text-xs text-slate-500">Manage registry & content</p>
                             </div>
                          </div>
                          <button onClick={() => alert("Student Registry Updated Successfully! (Simulation)")} className="text-xs bg-indigo-600 text-white px-3 py-2 rounded-lg font-bold hover:bg-indigo-700">Upload Registry</button>
@@ -377,7 +358,7 @@
                 <div className="h-full flex flex-col relative pb-20 md:pb-0">
                     <div className="flex justify-between items-center mb-6"><div><h2 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2"><Megaphone className="h-6 w-6 text-rose-500" /> Shoutouts</h2><p className="text-slate-500 dark:text-slate-400">Class vibes & confessions.</p></div><button onClick={() => setIsFormOpen(!isFormOpen)} className="bg-rose-500 hover:bg-rose-600 text-white px-5 py-2 rounded-xl font-bold shadow-lg shadow-rose-500/20 flex items-center gap-2 transition-all hover:scale-105"><Plus className="h-5 w-5" /> New Post</button></div>
                     {isFormOpen && (<div className="mb-6 bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl animate-fade-in"><textarea value={newShoutout} onChange={(e) => setNewShoutout(e.target.value)} placeholder="Say something nice..." className="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white mb-3 focus:ring-2 focus:ring-rose-500 outline-none" /><div className="flex justify-end gap-2"><button onClick={() => setIsFormOpen(false)} className="text-sm text-slate-500 font-bold px-3">Cancel</button><button onClick={postShoutout} className="px-4 py-2 bg-rose-500 text-white rounded-lg text-sm font-bold shadow-lg">Post It</button></div></div>)}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pb-8 pr-1">{shoutouts.map((post) => (<div key={post.id} className={`p-6 rounded-3xl border ${colors[post.color]} relative group hover:-translate-y-1 transition-transform duration-300 bg-opacity-50`}><p className="text-slate-800 dark:text-slate-200 font-medium text-lg mb-4 leading-relaxed break-words">"{post.text}"</p><div className="flex justify-between items-center pt-4 border-t border-black/5 dark:border-white/5"><span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">{post.isAnonymous ? '🕵️ Anonymous' : post.author}</span><button className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-white/60 dark:bg-black/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors"><Heart className="h-3.5 w-3.5" /> {post.likes}</button></div></div>))}</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pb-8 pr-1">{shoutouts.map((post) => (<div key={post.id} className={`p-6 rounded-3xl border ${colors[post.color]} relative group hover:-translate-y-1 transition-transform duration-300 bg-opacity-50`}><p className="text-slate-800 dark:text-slate-200 font-medium text-lg mb-4 leading-relaxed break-words whitespace-pre-wrap">"{post.text}"</p><div className="flex justify-between items-center pt-4 border-t border-black/5 dark:border-white/5"><span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1">{post.isAnonymous ? '🕵️ Anonymous' : post.author}</span><button className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-white/60 dark:bg-black/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-colors"><Heart className="h-3.5 w-3.5" /> {post.likes}</button></div></div>))}</div>
                 </div>
             );
         };
@@ -467,9 +448,9 @@
                     <div className="flex flex-col flex-1 px-4 gap-1.5 pb-4 overflow-y-auto mt-4">
                         {navItems.map((item) => (
                             <button key={item.id} onClick={() => { setActiveTab(item.id); if(isMobile && onLogout) onLogout(); }} 
-                                className={`relative flex items-center gap-3.5 p-3.5 rounded-xl transition-all duration-300 font-semibold text-sm ${activeTab === item.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20 translate-x-1' : 'hover:bg-white/5 hover:text-white'}`}>
-                                <item.icon className={`h-5 w-5 ${activeTab === item.id ? 'animate-pulse' : ''}`} />
-                                {item.label}
+                                className={`relative flex items-center gap-3.5 p-3.5 rounded-xl transition-all duration-300 font-semibold text-sm min-w-0 ${activeTab === item.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-900/20 translate-x-1' : 'hover:bg-white/5 hover:text-white'}`}>
+                                <item.icon className={`h-5 w-5 shrink-0 ${activeTab === item.id ? 'animate-pulse' : ''}`} />
+                                <span className="truncate">{item.label}</span>
                                 {item.badge && <span className="absolute right-3 w-2 h-2 bg-red-500 rounded-full animate-ping"></span>}
                             </button>
                         ))}
@@ -503,20 +484,21 @@
             ];
             return (
                 <div className="h-full overflow-y-auto pb-20 md:pb-0 animate-fade-in">
-                    <div className="relative h-48 rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 overflow-hidden mb-16 shadow-xl">
+                    <div className="relative rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 overflow-hidden mb-16 shadow-xl p-8 pt-12 pb-24">
                         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20"></div>
-                        <div className="absolute -bottom-12 left-8 flex items-end gap-6">
-                            <div className="h-32 w-32 rounded-3xl bg-white p-1 shadow-2xl rotate-3"><div className="h-full w-full bg-gradient-to-br from-indigo-400 to-cyan-400 rounded-2xl flex items-center justify-center text-4xl text-white font-black">{user.displayName.substring(0,1)}</div></div>
-                            <div className="mb-4">
-                                <h2 className="text-3xl font-black text-white drop-shadow-md">{user.displayName}</h2>
-                                <span className="inline-block bg-black/30 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20">{user.isAdmin ? 'Admin' : 'Student'} • {user.matric}</span>
-                            </div>
+                        <div className="relative z-10 flex flex-col md:flex-row md:items-end gap-6">
+                             <div className="h-32 w-32 rounded-3xl bg-white p-1 shadow-2xl rotate-3 shrink-0"><div className="h-full w-full bg-gradient-to-br from-indigo-400 to-cyan-400 rounded-2xl flex items-center justify-center text-4xl text-white font-black">{user.displayName.substring(0,1)}</div></div>
+                             <div className="text-white min-w-0">
+                                <h2 className="text-3xl font-black drop-shadow-md break-words">{user.displayName}</h2>
+                                <p className="opacity-90 font-medium text-lg">{user.matric}</p>
+                                <div className="mt-3 inline-flex items-center px-3 py-1 rounded-full border border-white/30 bg-black/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">{user.isAdmin ? 'Admin Access' : 'Student Account'}</div>
+                             </div>
                         </div>
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                         {[{l:'Experience XP',v:'1,240',c:'text-indigo-600'},{l:'Attendance',v:'85%',c:'text-emerald-500'},{l:'Class Rank',v:'#5',c:'text-amber-500'}].map((s,i)=>(
-                            <div key={i} className="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center gap-2 hover:scale-[1.02] transition-transform">
+                            <div key={i} className="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center gap-2 hover:scale-[1.02] transition-transform min-w-0">
                                 <span className={`text-3xl font-black ${s.c}`}>{s.v}</span>
                                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{s.l}</span>
                             </div>
@@ -526,9 +508,9 @@
                     <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-6 flex items-center gap-2"><Medal className="text-amber-500"/> Badges Earned</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {badges.map((badge, i) => (
-                            <div key={i} className="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center gap-2 hover:shadow-lg transition-all cursor-default">
+                            <div key={i} className="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col items-center text-center gap-2 hover:shadow-lg transition-all cursor-default min-w-0">
                                 <div className="text-4xl filter drop-shadow-sm animate-float" style={{animationDelay: `${i*0.5}s`}}>{badge.icon}</div>
-                                <div className="font-bold text-sm text-slate-700 dark:text-slate-200">{badge.name}</div>
+                                <div className="font-bold text-sm text-slate-700 dark:text-slate-200 truncate w-full">{badge.name}</div>
                                 <div className="text-[10px] text-green-500 bg-green-100 dark:bg-green-900/30 px-2 py-0.5 rounded-full font-bold">UNLOCKED</div>
                             </div>
                         ))}
@@ -541,7 +523,35 @@
         const AuthScreen = ({ onJoin }) => {
             const [matric, setMatric] = useState('');
             const [loading, setLoading] = useState(false);
-            const handleSubmit = (e) => { e.preventDefault(); setLoading(true); setTimeout(() => onJoin({ name: 'Student User', matric, role: matric === ADMIN_MATRIC ? 'admin' : 'student' }), 1000); };
+            const [error, setError] = useState('');
+
+            const handleSubmit = (e) => { 
+                e.preventDefault(); 
+                setLoading(true); 
+                setError('');
+                const cleanMatric = matric.trim().toUpperCase();
+
+                // Wait 1s to simulate network request
+                setTimeout(() => {
+                    if (cleanMatric === ADMIN_MATRIC) {
+                        onJoin({ name: 'Prof. Admin', matric: cleanMatric, role: 'admin' });
+                    } else {
+                        const foundStudent = MOCK_IMPORTED_STUDENTS.find(s => s.matric === cleanMatric);
+                        if (foundStudent) {
+                            onJoin({ name: foundStudent.name, matric: cleanMatric, role: 'student' });
+                        } else {
+                             // Allow valid demo pattern
+                             if (cleanMatric.startsWith('MAT') || cleanMatric.includes('/')) {
+                                onJoin({ name: 'Student User', matric: cleanMatric, role: 'student' });
+                             } else {
+                                setError('Invalid Matric Number. Try 2023/137945/REGULAR');
+                                setLoading(false);
+                             }
+                        }
+                    }
+                }, 1000); 
+            };
+            
             return (
                 <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 bg-[url('https://images.unsplash.com/photo-1519681393798-3828fb4090bb?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center">
                     <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"></div>
@@ -554,8 +564,9 @@
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="space-y-1">
                                 <label className="text-xs font-bold text-slate-400 uppercase ml-2">Matriculation Number</label>
-                                <input required value={matric} onChange={e=>setMatric(e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-4 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all" placeholder="Enter Matric No." />
+                                <input required value={matric} onChange={e=>setMatric(e.target.value)} className="w-full bg-black/20 border border-white/10 rounded-xl px-5 py-4 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all" placeholder="e.g. 2023/137945/REGULAR" />
                             </div>
+                            {error && <div className="text-red-400 text-xs text-center font-bold bg-red-900/20 py-2 rounded-lg">{error}</div>}
                             <button disabled={loading} className="w-full bg-white text-indigo-900 font-black py-4 rounded-xl shadow-lg hover:bg-slate-200 hover:scale-[1.02] active:scale-95 transition-all">{loading ? <Loader2 className="h-5 w-5 animate-spin mx-auto"/> : "Enter Classroom"}</button>
                         </form>
                         <div className="mt-8 text-center text-[10px] text-slate-500 font-mono uppercase tracking-widest">© DreamHigh Systems</div>
@@ -566,9 +577,33 @@
 
         const App = () => {
             const [user, setUser] = useState(null); 
-            const [activeTab, setActiveTab] = useState('courses');
+            
+            // History API: Initialize state from URL
+            const [activeTab, setActiveTabState] = useState(() => {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('tab') || 'courses';
+            });
             const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
             const [darkMode, setDarkMode] = useState(true);
+
+            // Handle History Navigation (Back/Forward)
+            useEffect(() => {
+                const handlePopState = () => {
+                    const params = new URLSearchParams(window.location.search);
+                    const tab = params.get('tab');
+                    setActiveTabState(tab || 'courses');
+                };
+                window.addEventListener('popstate', handlePopState);
+                return () => window.removeEventListener('popstate', handlePopState);
+            }, []);
+
+            // Custom Tab Setter that pushes history
+            const setActiveTab = (tabId) => {
+                setActiveTabState(tabId);
+                const url = new URL(window.location);
+                url.searchParams.set('tab', tabId);
+                window.history.pushState({}, '', url);
+            };
 
             const handleJoin = (data) => setUser({ uid: 'u1', displayName: data.name || 'User', matric: data.matric, isAdmin: data.role === 'admin' });
             
@@ -580,7 +615,7 @@
             if (!user) return <AuthScreen onJoin={handleJoin} />;
 
             return (
-                <div className="flex h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-500">
+                <div className="flex h-screen bg-slate-100 dark:bg-slate-950 transition-colors duration-500 overflow-hidden">
                     <Navigation activeTab={activeTab} setActiveTab={setActiveTab} isMobile={window.innerWidth < 768} toggleMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)} activeMenu={isMobileMenuOpen} user={user} onLogout={() => window.location.reload()} darkMode={darkMode} toggleTheme={() => setDarkMode(!darkMode)} />
                     
                     {/* Mobile Header */}
@@ -589,9 +624,9 @@
                         <button onClick={() => setIsMobileMenuOpen(true)} className="text-white"><Menu/></button>
                     </div>
 
-                    <main className="flex-1 overflow-hidden relative">
-                        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-purple-500/5 pointer-events-none"></div>
-                        <div className="h-full w-full p-4 md:p-8 pt-20 md:pt-8 overflow-y-auto">
+                    <div className="flex-1 flex flex-col h-screen overflow-hidden md:ml-72 relative transition-all duration-300">
+                        <div className="md:hidden h-16 shrink-0"></div>
+                        <main className="flex-1 p-4 md:p-8 pt-6 md:pt-8 overflow-y-auto min-w-0">
                             {activeTab === 'profile' && <ProfileView user={user} />}
                             {activeTab === 'courses' && <CourseHub setActiveTab={setActiveTab} user={user} />}
                             {activeTab === 'dreambot' && <DreamBot user={user} />}
@@ -601,8 +636,8 @@
                             {activeTab === 'quiz' && <QuizApp user={user} setActiveTab={setActiveTab} />}
                             {activeTab === 'duels' && <DuelArena user={user} />}
                             {activeTab === 'leaderboard' && <Leaderboard user={user} />}
-                        </div>
-                    </main>
+                        </main>
+                    </div>
                 </div>
             );
         };
